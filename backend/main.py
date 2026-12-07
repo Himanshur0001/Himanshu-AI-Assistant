@@ -17,27 +17,34 @@ from fastapi.middleware.cors import CORSMiddleware
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
+
 # GROQ API SETUP
 my_api_key = os.getenv("GROQ_API_KEY")
 
 if not my_api_key:
-    raise ValueError("GROQ_API_KEY is missing. Check your .env file.")
+    raise ValueError("GROQ_API_KEY is missing. Check your environment variables.")
 
 client = Groq(api_key=my_api_key)
 model = "openai/gpt-oss-120b"
 
+
 # FASTAPI APP
 app = FastAPI(title="Himanshu AI Assistant")
 
-# FRONTEND CONNECTION
-frontend_url = os.getenv("FRONTEND_URL", "http://localhost:5173")
+
+# FRONTEND CONNECTION - CORS CONFIGURATION
+frontend_url = os.getenv(
+    "FRONTEND_URL",
+    "http://localhost:5173"
+)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         frontend_url,
         "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://127.0.0.1:5173",
+        "https://himanshu-ai-assistant-beta.vercel.app"
     ],
     allow_credentials=True,
     allow_methods=["*"],
@@ -52,6 +59,7 @@ class Experience(BaseModel):
     duration: str | None = None
     description: str | None = None
     skills_used: list[str] = Field(default_factory=list)
+
 
 class Project(BaseModel):
     name: str | None = None
@@ -112,6 +120,7 @@ def read_docx(file_path):
 
 # PARSE RESUME USING GROQ AI
 def parse_resume(resume_text):
+
     system_prompt = f"""
 You are an expert resume parser.
 
@@ -211,6 +220,7 @@ def load_candidate_resume():
 
     resume_text = read_pdf(resume_path)
     resume_data = parse_resume(resume_text)
+
     print("EXTRACTED SKILLS:", resume_data.skills)
     print("EXTRACTED ACHIEVEMENTS:", resume_data.achievements)
     print("Resume successfully loaded!")
@@ -219,13 +229,17 @@ def load_candidate_resume():
 # HOME ROUTE
 @app.get("/")
 def home():
-    return {"message": "Himanshu AI Assistant is running!"}
+    return {
+        "message": "Himanshu AI Assistant is running!"
+    }
 
 
 # HEALTH CHECK
 @app.get("/health")
 def health():
-    return {"status": "healthy"}
+    return {
+        "status": "healthy"
+    }
 
 
 # CHAT API
@@ -238,6 +252,11 @@ def chat(request: ChatRequest):
             detail="Resume is not loaded yet."
         )
 
-    answer = ask_candidate(request.question, resume_data)
+    answer = ask_candidate(
+        request.question,
+        resume_data
+    )
 
-    return {"answer": answer}
+    return {
+        "answer": answer
+    }
