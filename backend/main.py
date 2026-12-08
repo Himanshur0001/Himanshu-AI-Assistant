@@ -305,7 +305,7 @@ RESPONSE RULES:
 
 18. Clearly distinguish confirmed facts from general
     professional qualities.
-    
+
 19. When describing education, always use the
     degree status and expected graduation year
     from the resume.
@@ -314,6 +314,15 @@ RESPONSE RULES:
     and mention the expected graduation year.
 
     Never describe an ongoing degree as completed.
+    
+20. Never use words like "budding", "aspiring",
+    or "future" before Himanshu's professional title.
+    Identify him directly as a Software and AI Engineer.
+
+21. When describing fresher status, clarify that
+    he is seeking his first full-time professional role.
+    Do not imply that he has never had internship
+    or technical training experience.
 """
 
     response = client.chat.completions.create(
