@@ -13,26 +13,40 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
 
+# ==========================================
 # PATH SETUP
+# ==========================================
+
 BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 
+# ==========================================
 # GROQ API SETUP
+# ==========================================
+
 my_api_key = os.getenv("GROQ_API_KEY")
 
 if not my_api_key:
-    raise ValueError("GROQ_API_KEY is missing. Check your environment variables.")
+    raise ValueError(
+        "GROQ_API_KEY is missing. Check your environment variables."
+    )
 
 client = Groq(api_key=my_api_key)
 model = "openai/gpt-oss-120b"
 
 
-# FASTAPI APP
+# ==========================================
+# FASTAPI APPLICATION
+# ==========================================
+
 app = FastAPI(title="Himanshu AI Assistant")
 
 
-# FRONTEND CONNECTION - CORS CONFIGURATION
+# ==========================================
+# CORS CONFIGURATION
+# ==========================================
+
 frontend_url = os.getenv(
     "FRONTEND_URL",
     "http://localhost:5173"
@@ -52,7 +66,10 @@ app.add_middleware(
 )
 
 
+# ==========================================
 # DATA MODELS
+# ==========================================
+
 class Experience(BaseModel):
     company: str | None = None
     role: str | None = None
@@ -89,7 +106,10 @@ resume_schema = Resume.model_json_schema()
 resume_data = None
 
 
-# HIMANSHU'S PERSONAL PROFILE CONTEXT
+# ==========================================
+# HIMANSHU PROFILE CONTEXT
+# ==========================================
+
 PROFILE_CONTEXT = """
 Name: Himanshu Rathore
 
@@ -118,9 +138,49 @@ communication, teamwork, coordination and
 organizational skills.
 
 Projects:
+
 1. Re-Nova - Smart Waste Management Platform.
+
+A MERN-stack platform for e-waste reporting,
+pickup management, collection tracking,
+and recycling operations.
+
 2. Aegis - Real-Time Malware Detection System.
+
+An IoT monitoring solution using sensor data
+analysis and machine-learning-based anomaly
+detection to identify potential threats.
+
 3. AI-Powered Resume Screening System.
+
+An LLM-powered system that parses PDF/DOCX
+resumes, evaluates candidates against job
+descriptions, generates match scores, and
+identifies skill gaps.
+
+4. Himanshu AI Assistant - Personal AI-Powered
+Resume Chatbot.
+
+A full-stack AI chatbot built using FastAPI
+and React.js that answers natural-language
+questions about Himanshu's professional profile,
+education, technical skills, projects, and
+achievements.
+
+Integrated Groq API with GPT-OSS 120B for
+context-aware responses using structured resume data.
+
+Implemented PDF/DOCX parsing, Pydantic-based
+data validation, and REST API integration.
+
+Deployment:
+Backend - Render.
+Frontend - Vercel.
+
+Technologies:
+Python, FastAPI, React.js, JavaScript,
+Groq API, GPT-OSS 120B, Pydantic,
+Prompt Engineering, REST APIs.
 
 Career Status:
 Himanshu is currently a fresher and actively
@@ -128,8 +188,12 @@ looking for opportunities to begin his career.
 """
 
 
-# READ PDF
+# ==========================================
+# PDF READER
+# ==========================================
+
 def read_pdf(file_path):
+
     reader = PdfReader(file_path)
     text = ""
 
@@ -139,8 +203,12 @@ def read_pdf(file_path):
     return text
 
 
-# READ DOCX
+# ==========================================
+# DOCX READER
+# ==========================================
+
 def read_docx(file_path):
+
     document = Document(file_path)
     text = ""
 
@@ -157,7 +225,10 @@ def read_docx(file_path):
     return text
 
 
-# PARSE RESUME USING GROQ AI
+# ==========================================
+# RESUME PARSING USING GROQ
+# ==========================================
+
 def parse_resume(resume_text):
 
     system_prompt = f"""
@@ -167,28 +238,32 @@ Extract information from the resume based on its meaning,
 not only exact section headings.
 
 Return ONLY valid JSON matching this schema:
+
 {resume_schema}
 
 Rules:
+
 1. Do not invent information.
 2. Missing values should be null.
 3. Empty lists should be returned when information is unavailable.
 4. Include internships inside experiences.
 5. Extract skills mentioned across the entire resume.
+
 6. For every project, extract:
    - Project name
    - Project description
    - Technologies used
    - Outcomes or measurable results, if mentioned
 
-7. Do not leave out project details that are available in the resume.
+7. Do not leave out project details available in the resume.
 8. Do not invent technologies, descriptions, or outcomes.
-9. Extract all achievements, awards, recognitions, hackathon wins,
-   competition rankings, and notable extracurricular accomplishments
-   explicitly mentioned in the resume.
 
-10. Preserve achievement details, event names, dates, and rankings
-    wherever available.
+9. Extract all achievements, awards, recognitions,
+   hackathon wins, competition rankings, and notable
+   extracurricular accomplishments explicitly mentioned.
+
+10. Preserve achievement details, event names, dates,
+    and rankings wherever available.
 
 11. Do not invent or assume any achievement.
 """
@@ -214,7 +289,10 @@ Parse the following resume:
     return Resume(**data)
 
 
+# ==========================================
 # AI CHAT FUNCTION
+# ==========================================
+
 def ask_candidate(question: str, resume: Resume):
 
     system_prompt = f"""
@@ -228,6 +306,7 @@ PERSONAL PROFILE INFORMATION:
 
 RESUME INFORMATION:
 {resume.model_dump_json(indent=2)}
+
 
 RESPONSE RULES:
 
@@ -295,7 +374,6 @@ RESPONSE RULES:
 15. Never expand a leadership activity into specific
     responsibilities that are not provided in the profile.
 
-
 16. Do not assume team sizes, audience sizes, faculty
     involvement, event logistics or measurable impact.
 
@@ -324,7 +402,6 @@ RESPONSE RULES:
     Do not imply that he has never had internship
     or technical training experience.
 
-
 22. For the Aegis project, describe only these
     verified features:
     - Real-time IoT device monitoring.
@@ -352,7 +429,7 @@ RESPONSE RULES:
     of exaggerated phrases like "strong hands-on
     experience". Keep skill descriptions realistic
     and supported by the resume and profile.
-    
+
 25. Do not infer specific leadership responsibilities
     from participation in college-level initiatives.
 
@@ -362,7 +439,66 @@ RESPONSE RULES:
     Avoid exaggerated concluding statements about
     leadership impact or professional capabilities.
     Keep all descriptions evidence-based.
+
+26. When explaining the Himanshu AI Assistant architecture,
+    describe only implementation details confirmed
+    by the available project information.
+
+27. The backend uses FastAPI and exposes a POST /chat
+    endpoint for processing user questions.
+
+28. Resume documents can be read using pypdf and
+    python-docx. Extracted information is validated
+    using Pydantic models.
+
+29. The backend loads the resume PDF during application
+    startup and parses its contents into structured data.
+
+30. The Groq API is integrated with the GPT-OSS 120B model
+    to generate responses using the system prompt and
+    structured resume information.
+
+31. Never mention a /query endpoint, asynchronous processing,
+    file-upload endpoints, database storage, or Tailwind CSS
+    unless these implementations are explicitly confirmed.
+
+32. Distinguish between implemented features and proposed
+    or assumed features. Never present assumptions as facts.
+
+33. If information in PROFILE_CONTEXT and RESUME INFORMATION
+    differs, prioritize the more specific and explicitly
+    verified project information.
+
+    Never combine unrelated project features or technologies.
+    Do not assume that a feature exists merely because it
+    is common in similar applications.
+
+34. Never invent project technologies, features,
+    architecture components, dashboards, outcomes,
+    performance improvements, or business impact.
+
+35. Use only technologies explicitly confirmed in
+    PROFILE_CONTEXT or RESUME INFORMATION.
+
+36. The Himanshu AI Assistant startup workflow currently
+    loads and parses a PDF resume. Although a DOCX reading
+    function exists, do not claim that DOCX files are
+    loaded during startup.
+
+37. Pydantic validates extracted information against
+    the defined data models. Do not claim that all fields
+    are mandatory because most fields are optional.
+
+38. Do not claim that missing or malformed fields are
+    automatically flagged, skipped, or recovered unless
+    that behavior is explicitly implemented.
+
+39. When describing project outcomes, use only explicitly
+    documented results. Do not generate generic outcomes
+    such as improved engagement, efficiency, or productivity.
+
 """
+
 
     response = client.chat.completions.create(
         model=model,
@@ -375,7 +511,10 @@ RESPONSE RULES:
     return response.choices[0].message.content
 
 
-# LOAD RESUME ONLY ONCE WHEN SERVER STARTS
+# ==========================================
+# LOAD RESUME WHEN SERVER STARTS
+# ==========================================
+
 @app.on_event("startup")
 def load_candidate_resume():
 
@@ -384,33 +523,52 @@ def load_candidate_resume():
     resume_path = BASE_DIR / "Himanshu_Rathore_CV_O5.pdf"
 
     if not resume_path.exists():
-        raise FileNotFoundError(f"Resume not found: {resume_path}")
+        raise FileNotFoundError(
+            f"Resume not found: {resume_path}"
+        )
 
     resume_text = read_pdf(resume_path)
+
     resume_data = parse_resume(resume_text)
 
     print("EXTRACTED SKILLS:", resume_data.skills)
-    print("EXTRACTED ACHIEVEMENTS:", resume_data.achievements)
+
+    print(
+        "EXTRACTED ACHIEVEMENTS:",
+        resume_data.achievements
+    )
+
     print("Resume successfully loaded!")
 
 
+# ==========================================
 # HOME ROUTE
+# ==========================================
+
 @app.get("/")
 def home():
+
     return {
         "message": "Himanshu AI Assistant is running!"
     }
 
 
+# ==========================================
 # HEALTH CHECK
+# ==========================================
+
 @app.get("/health")
 def health():
+
     return {
         "status": "healthy"
     }
 
 
+# ==========================================
 # CHAT API
+# ==========================================
+
 @app.post("/chat")
 def chat(request: ChatRequest):
 
@@ -420,11 +578,18 @@ def chat(request: ChatRequest):
             detail="Resume is not loaded yet."
         )
 
-    answer = ask_candidate(
-        request.question,
-        resume_data
-    )
+    try:
+        answer = ask_candidate(
+            request.question,
+            resume_data
+        )
 
-    return {
-        "answer": answer
-    }
+        return {
+            "answer": answer
+        }
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Error generating response: {str(e)}"
+        )
