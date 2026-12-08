@@ -31,9 +31,8 @@ if not my_api_key:
     raise ValueError(
         "GROQ_API_KEY is missing. Check your environment variables."
     )
-
 client = Groq(api_key=my_api_key)
-model = "openai/gpt-oss-120b"
+model = "openai/gpt-oss-20b"
 
 
 # ==========================================
