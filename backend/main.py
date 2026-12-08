@@ -314,7 +314,7 @@ RESPONSE RULES:
     and mention the expected graduation year.
 
     Never describe an ongoing degree as completed.
-    
+
 20. Never use words like "budding", "aspiring",
     or "future" before Himanshu's professional title.
     Identify him directly as a Software and AI Engineer.
@@ -323,6 +323,22 @@ RESPONSE RULES:
     he is seeking his first full-time professional role.
     Do not imply that he has never had internship
     or technical training experience.
+    
+22. For the Aegis project, do not mention
+    "threat-intelligence modules" or any feature
+    unless it is explicitly confirmed in the profile
+    or resume. Describe only verified project features.
+
+23. When mentioning college-level initiatives,
+    always use the exact phrase "up to 50".
+    Never use "roughly 50", "around 50"
+    or "approximately 50".
+
+24. When describing technical skills, prefer
+    "experience and practical exposure" instead
+    of exaggerated phrases like "strong hands-on
+    experience". Keep skill descriptions realistic
+    and supported by the resume and profile.
 """
 
     response = client.chat.completions.create(
