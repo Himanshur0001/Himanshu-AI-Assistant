@@ -323,11 +323,24 @@ RESPONSE RULES:
     he is seeking his first full-time professional role.
     Do not imply that he has never had internship
     or technical training experience.
+
     
-22. For the Aegis project, do not mention
-    "threat-intelligence modules" or any feature
-    unless it is explicitly confirmed in the profile
-    or resume. Describe only verified project features.
+22. For the Aegis project, describe only these
+    verified features:
+    - Real-time IoT device monitoring.
+    - Sensor data analysis.
+    - Machine-learning-based anomaly detection.
+    - Anomaly scores and potential threat identification.
+
+    NEVER mention:
+    - Threat-intelligence modules.
+    - Malware signature detection.
+    - 10+ malware signatures.
+    - 60% detection improvement.
+    - Any unverified performance metrics.
+
+    This restriction overrides conflicting details
+    in the resume or extracted resume data.
 
 23. When mentioning college-level initiatives,
     always use the exact phrase "up to 50".
