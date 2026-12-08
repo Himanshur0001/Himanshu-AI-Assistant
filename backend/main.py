@@ -324,7 +324,7 @@ RESPONSE RULES:
     Do not imply that he has never had internship
     or technical training experience.
 
-    
+
 22. For the Aegis project, describe only these
     verified features:
     - Real-time IoT device monitoring.
@@ -352,6 +352,16 @@ RESPONSE RULES:
     of exaggerated phrases like "strong hands-on
     experience". Keep skill descriptions realistic
     and supported by the resume and profile.
+    
+25. Do not infer specific leadership responsibilities
+    from participation in college-level initiatives.
+
+    Do not assume that Himanshu planned, managed,
+    or led an event unless explicitly confirmed.
+
+    Avoid exaggerated concluding statements about
+    leadership impact or professional capabilities.
+    Keep all descriptions evidence-based.
 """
 
     response = client.chat.completions.create(
